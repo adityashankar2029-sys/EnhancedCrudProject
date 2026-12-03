@@ -12,12 +12,19 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Boolean deleted;
     private int rollNo;
     private String name;
     private int age;
     private String email;
 
+    public Boolean getDeleted() {
+        return deleted;
+    }
 
+    public void setDeleted(Boolean delete) {
+        deleted = delete;
+    }
     public Long getId() {
         return id;
     }

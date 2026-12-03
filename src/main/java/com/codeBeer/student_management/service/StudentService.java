@@ -18,22 +18,23 @@ import java.util.Optional;
         }
 
         public Student createStudent(Student student) {
+            student.setDeleted(false);
 
             return studentRepository.save(student);
         }
 
         public List<Student> getAllStudents() {
 
-            return studentRepository.findAll();
+            return studentRepository.findByDeletedIsFalse();
         }
 
         public Optional<Student> getStudentById(Long id) {
 
-            return studentRepository.findById(id);
+            return studentRepository.findByIdAndDeletedIsFalse(id);
         }
 
         public Student updateStudent(Long id, Student studentReqUpdate){
-            Optional<Student> updateResp = studentRepository.findById(id);
+            Optional<Student> updateResp = studentRepository.findByIdAndDeletedIsFalse(id);
             if(updateResp.isEmpty())
             {
                 return null;
@@ -43,18 +44,42 @@ import java.util.Optional;
                 Student studentToUpdate = updateResp.get();
                 studentToUpdate.setAge(studentReqUpdate.getAge());
                 studentToUpdate.setEmail(studentReqUpdate.getEmail());
-                studentToUpdate.setId(studentReqUpdate.getId());
                 studentToUpdate.setName(studentReqUpdate.getName());
                 studentToUpdate.setRollNo(studentReqUpdate.getRollNo());
+                studentToUpdate.setDeleted(false);
 
                 return studentRepository.save(studentToUpdate);
             }
 
         }
 
-        public void deleteStudent(Long id) {
+        public Boolean deleteStudent(Long id) {
+            Boolean isPresent = studentRepository.existsById(id);
+            if(!isPresent)
+            {
+                return false;
+            }
+            else{
+                studentRepository.deleteById(id);
+                return true;
+            }
+        }
 
-            studentRepository.deleteById(id);
+        public Boolean softDelete(Long id)
+        {
+           Optional<Student> soft_deleted = studentRepository.findByIdAndDeletedIsFalse(id);
+           if(soft_deleted.isEmpty())
+           {
+               return false;
+           }
+           else{
+               Student toSoftDelete = soft_deleted.get();
+               toSoftDelete.setDeleted(true);
+               studentRepository.save(toSoftDelete);
+               return true;
+
+           }
+
         }
 
 
